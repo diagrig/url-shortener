@@ -1,0 +1,8 @@
+.git
+.github
+terraform
+docs
+deploy
+scripts
+*.zip
+.env

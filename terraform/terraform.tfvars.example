@@ -1,0 +1,7 @@
+# Copy to terraform.tfvars (git-ignored) and fill in.
+subscription_id  = "00000000-0000-0000-0000-000000000000"
+image_repository = "ghcr.io/YOUR-GITHUB-USER/YOUR-REPO-NAME"   # lowercase!
+# location       = "westeurope"
+# vm_size        = "Standard_B1s"
+# admin_ssh_public_key_path = "~/.ssh/id_ed25519.pub"
+# ssh_allowed_cidr = "203.0.113.7/32"   # optional, for debugging only

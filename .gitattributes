@@ -1,0 +1,5 @@
+# Force Linux line endings so scripts and configs work on the Linux VM and runners
+* text=auto eol=lf
+*.sh text eol=lf
+*.tftpl text eol=lf
+*.yml text eol=lf

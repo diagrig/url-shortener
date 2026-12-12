@@ -1,0 +1,41 @@
+# PRODUCTION stack on the Azure VM (copied to /opt/app by cloud-init).
+# Values in ${...} come from /opt/app/.env, which Terraform writes (never committed to Git).
+#   Internet -> nginx (:80) -> app (Go/Gin :8080) -> db (PostgreSQL) -> volume pgdata
+services:
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"            # the ONLY port published to the internet
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - app
+
+  app:
+    image: ${IMAGE_REPO}:${IMAGE_TAG:-latest}   # prebuilt by the CI/CD pipeline
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+    # no "ports:" -> only Nginx (same Docker network) can reach the app
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - pgdata:/var/lib/postgresql/data   # persistent: survives restarts AND redeployments
+    # no "ports:" -> the database is NOT reachable from outside the VM
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  pgdata:

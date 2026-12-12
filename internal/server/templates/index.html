@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>URL Shortener</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 0 auto 2rem; padding: 0 1rem; color: #1f2933; }
+    .banner { background: #2563eb; color: #fff; margin: 0 -1rem; padding: .8rem 1rem; font-weight: 600; }
+    .panel { display: grid; grid-template-columns: auto 1fr; gap: .15rem .8rem; background: #f1f5f9; border: 1px solid #cbd5e1;
+             border-radius: 8px; padding: .7rem 1rem; margin: 1rem 0; font-size: .85rem; }
+    .panel dt { color: #52606d; } .panel dd { margin: 0; font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+    .toast { display: none; background: #fef3c7; border: 1px solid #f59e0b; padding: .6rem 1rem; border-radius: 8px; margin: 1rem 0; }
+    .toast button { margin-left: .5rem; padding: .3rem .7rem; }
+    form { display: flex; gap: .5rem; margin: 1.5rem 0; }
+    input[type=url] { flex: 1; padding: .6rem; border: 1px solid #9aa5b1; border-radius: 6px; }
+    button { padding: .6rem 1rem; border: 0; border-radius: 6px; background: #2563eb; color: #fff; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: .4rem .5rem; border-bottom: 1px solid #e4e7eb; overflow-wrap: anywhere; }
+    .error { color: #b91c1c; } .ok { color: #15803d; }
+  </style>
+</head>
+<body>
+  <!-- DEMO LINE: change the text below, push to main, and watch it appear on the live site -->
+  <div class="banner">URL Shortener - release 1</div>
+
+  <dl class="panel" aria-label="Deployment panel">
+    <dt>Version (Git commit)</dt><dd id="v-version">{{.Version}}</dd>
+    <dt>Container</dt><dd id="v-host">{{.Hostname}}</dd>
+    <dt>Started</dt><dd>{{.Started}} (<span id="v-uptime">...</span> ago)</dd>
+  </dl>
+  <div class="toast" id="toast">A new version was just deployed.
+    <button type="button" onclick="location.reload()">Reload now</button></div>
+
+  <form method="post" action="/shorten">
+    <input type="url" name="url" placeholder="https://example.com/a/very/long/link" required>
+    <button type="submit">Shorten</button>
+  </form>
+
+  {{if .Error}}<p class="error">{{.Error}}</p>{{end}}
+  {{if .Created}}<p class="ok">Created: <a href="/{{.Created}}">{{.BaseURL}}/{{.Created}}</a></p>{{end}}
+
+  <h2>Recent links</h2>
+  {{if .Links}}
+  <table>
+    <tr><th>Short link</th><th>Destination</th><th>Clicks</th></tr>
+    {{range .Links}}
+    <tr>
+      <td><a href="/{{.Code}}">{{.ShortURL}}</a></td>
+      <td>{{.URL}}</td>
+      <td>{{.Clicks}}</td>
+    </tr>
+    {{end}}
+  </table>
+  {{else}}<p>No links yet.</p>{{end}}
+
+  <script>
+    // Every 5 s ask the server which build is running. If it differs from the build that
+    // produced THIS page, a deployment happened: show the "reload" notice.
+    (function () {
+      var shown = document.getElementById('v-version').textContent.trim();
+      var uptime = document.getElementById('v-uptime');
+      function fmt(s) { return s < 60 ? s + ' s' : s < 3600 ? Math.floor(s / 60) + ' min' : Math.floor(s / 3600) + ' h'; }
+      function poll() {
+        fetch('/api/info', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+          uptime.textContent = fmt(d.uptime_seconds);
+          if (d.version !== shown || d.hostname !== document.getElementById('v-host').textContent.trim()) {
+            // Local development ("local-dev" build): reload by itself so a saved change just appears.
+            if (shown === 'local-dev') { location.reload(); return; }
+            document.getElementById('toast').style.display = 'block';
+          }
+        }).catch(function () { /* server restarting during a deploy: try again next time */ });
+      }
+      poll(); setInterval(poll, 5000);
+    })();
+  </script>
+</body>
+</html>

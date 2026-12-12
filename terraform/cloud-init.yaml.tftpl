@@ -1,0 +1,35 @@
+#cloud-config
+# Runs once, as root, the first time the VM boots (VM "bootstrap").
+package_update: true
+packages:
+  - docker.io
+  - docker-compose-v2
+  - curl
+
+write_files:
+  # Secrets/config for Docker Compose. Readable by root only. Not in Git.
+  - path: /opt/app/.env
+    permissions: "0600"
+    content: |
+      POSTGRES_USER=shortener
+      POSTGRES_DB=shortener
+      POSTGRES_PASSWORD=${db_password}
+      IMAGE_REPO=${image_repo}
+      IMAGE_TAG=latest
+  - path: /opt/app/docker-compose.yml
+    permissions: "0644"
+    content: |
+      ${indent(6, compose)}
+  - path: /opt/app/deploy.sh
+    permissions: "0755"
+    content: |
+      ${indent(6, deploy)}
+  - path: /opt/app/nginx/default.conf
+    permissions: "0644"
+    content: |
+      ${indent(6, nginx_conf)}
+
+runcmd:
+  - systemctl enable --now docker
+  # Start only the database now. The app container arrives with the first pipeline run.
+  - cd /opt/app && docker compose up -d db

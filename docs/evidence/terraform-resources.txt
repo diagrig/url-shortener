@@ -1,0 +1,9 @@
+﻿azurerm_linux_virtual_machine.vm
+azurerm_network_interface.nic
+azurerm_network_interface_security_group_association.nic_nsg
+azurerm_network_security_group.nsg
+azurerm_public_ip.ip
+azurerm_resource_group.rg
+azurerm_subnet.subnet
+azurerm_virtual_network.vnet
+random_password.db
