@@ -10,8 +10,6 @@ fronted by **Nginx**, storing links in **PostgreSQL** on a **persistent volume**
 | Deploy | Nginx + Go app + PostgreSQL containers, persistent DB volume | Docker Compose |
 | Automate | Push to `main` → Test → Build → Push to GHCR → Deploy → Verify | GitHub Actions |
 
-**Never done this before? Follow [docs/START_HERE.md](docs/START_HERE.md) step by step.**
-New to the concepts? Read [docs/LEARNING_GUIDE.md](docs/LEARNING_GUIDE.md) (explanations, demo script, Q&A prep).
 
 ## 1. Application overview
 
