@@ -4,6 +4,11 @@ terraform/*.tfstate
 terraform/*.tfstate.*
 terraform/terraform.tfvars
 terraform/crash.log
+terraform-appservice/.terraform/
+terraform-appservice/*.tfstate
+terraform-appservice/*.tfstate.*
+terraform-appservice/terraform.tfvars
+terraform-appservice/crash.log
 # secrets / local
 .env
 *.db
