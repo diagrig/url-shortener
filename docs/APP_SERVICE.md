@@ -6,7 +6,7 @@ Terraform for this variant is in `terraform-appservice/` (separate state, separa
 
 | | VM variant | App Service variant |
 |---|---|---|
-| Runs the container | your VM + Docker Compose | **Azure App Service** (PaaS, Linux container) |
+| Runs the container |  VM + Docker Compose | **Azure App Service** (PaaS, Linux container) |
 | Database | PostgreSQL container + volume | **Azure Database for PostgreSQL Flexible Server** (managed, backups) |
 | Front door | Nginx container | App Service front end (HTTPS built in) |
 | OS / Docker patching | you | Azure |
@@ -16,7 +16,7 @@ Terraform for this variant is in `terraform-appservice/` (separate state, separa
 
 ```powershell
 cd terraform-appservice
-copy terraform.tfvars.example terraform.tfvars    # then edit subscription_id
+copy terraform.tfvars.example terraform.tfvars    # check and edit subscription_id
 terraform init
 terraform apply
 ```
